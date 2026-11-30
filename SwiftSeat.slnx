@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="compose.yaml" />
+  </Folder>
   <Project Path="SwiftSeat.API/SwiftSeat.API.csproj" />
   <Project Path="SwiftSeat.Contracts/SwiftSeat.Contracts.csproj" />
   <Project Path="SwiftSeat.Data/SwiftSeat.Data.csproj" />
