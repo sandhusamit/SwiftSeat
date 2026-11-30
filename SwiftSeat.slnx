@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SwiftSeat.API/SwiftSeat.API.csproj" />
+  <Project Path="SwiftSeat.Contracts/SwiftSeat.Contracts.csproj" />
+  <Project Path="SwiftSeat.Data/SwiftSeat.Data.csproj" />
+  <Project Path="SwiftSeat.Web/SwiftSeat.Web.csproj" />
+</Solution>
