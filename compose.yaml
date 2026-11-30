@@ -1,0 +1,28 @@
+name: swiftseat
+
+services:
+
+  api:
+    container_name: swiftseat-api
+    build:
+      context: .
+      dockerfile: SwiftSeat.API/Dockerfile
+    ports:
+      - "7101:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+
+  web:
+    container_name: swiftseat-web
+    build:
+      context: .
+      dockerfile: SwiftSeat.Web/Dockerfile
+    ports:
+      - "7100:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      ApiSettings__BaseUrl: http://api:8080/
+    depends_on:
+      - api
