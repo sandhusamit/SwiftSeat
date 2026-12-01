@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "SwiftSeat Web + API",
+    "Projects": [
+      {
+        "Path": "SwiftSeat.API\\SwiftSeat.API.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "SwiftSeat.Web\\SwiftSeat.Web.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
