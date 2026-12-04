@@ -21,13 +21,20 @@ services:
       Storage__Provider: Local
       Storage__RootPath: /app/storage
 
+
+      # SQL Server connection (#19)
+      ConnectionStrings__SwiftSeatDb: "Server=sqlserver,1433;Database=master;User Id=sa;Password=\"${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}\";TrustServerCertificate=True;Connect Timeout=3;"
+    
     # Persist uploaded files
     volumes:
       - file-storage-data:/app/storage
 
-    # Start DynamoDB before the API
+    # Start required database dependencies before the API
     depends_on:
-      - dynamodb
+      dynamodb:
+        condition: service_started
+      sqlserver:
+        condition: service_healthy
 
   web:
     container_name: swiftseat-web
