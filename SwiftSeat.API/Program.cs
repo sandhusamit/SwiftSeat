@@ -125,7 +125,12 @@ namespace SwiftSeat.API
                 app.UseSwaggerUI();
             }
 
-            app.UseHttpsRedirection();
+            // Enable HTTPS redirection unless explicitly disabled
+            if (app.Configuration.GetValue<bool>("HttpsRedirection:Enabled", true))
+            {
+                app.UseHttpsRedirection();
+            }
+
             app.UseAuthorization();
 
             app.MapControllers();
