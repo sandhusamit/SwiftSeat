@@ -3,6 +3,11 @@ using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using SwiftSeat.Data.Configuration;
 using SwiftSeat.Data.Storage;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using SwiftSeat.Data.Persistence;
+using SwiftSeat.API.Health;
+
 
 namespace SwiftSeat.API
 {
@@ -15,7 +20,29 @@ namespace SwiftSeat.API
             // Register API services
             builder.Services.AddControllers();
             builder.Services.AddSwaggerGen();
+            // ==========================================
+            // SQL Server Configuration (#19)
+            // ==========================================
 
+            builder.Services.AddDbContext<SwiftSeatDbContext>(options =>
+            {
+                var connectionString = builder.Configuration
+                    .GetConnectionString("SwiftSeatDb")
+                    ?? throw new InvalidOperationException(
+                        "SQL Server connection string is missing.");
+
+                options.UseSqlServer(connectionString);
+            });
+
+            // ==========================================
+            // Health Checks (#19)
+            // ==========================================
+
+            builder.Services.AddHealthChecks()
+                .AddCheck<SqlServerHealthCheck>(
+                    "sqlserver",
+                    tags: new[] { "ready" },
+                    timeout: TimeSpan.FromSeconds(5));
             // ==========================================
             // File Storage Configuration (#18)
             // ==========================================
@@ -102,6 +129,18 @@ namespace SwiftSeat.API
             app.UseAuthorization();
 
             app.MapControllers();
+
+            // Liveness: Is the API running?
+            app.MapHealthChecks("/health/live", new HealthCheckOptions
+            {
+                Predicate = _ => false
+            });
+
+            // Readiness: Are required dependencies available?
+            app.MapHealthChecks("/health/ready", new HealthCheckOptions
+            {
+                Predicate = check => check.Tags.Contains("ready")
+            });
 
             app.Run();
         }
