@@ -19,7 +19,12 @@ namespace SwiftSeat.Web
                 app.UseHsts();
             }
 
-            app.UseHttpsRedirection();
+            // Enable HTTPS redirection unless explicitly disabled
+            if (app.Configuration.GetValue<bool>("HttpsRedirection:Enabled", true))
+            {
+                app.UseHttpsRedirection();
+            }
+
             app.UseRouting();
 
             app.UseAuthorization();
