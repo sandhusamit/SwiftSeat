@@ -13,6 +13,9 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: 8080
 
+      # Disable HTTPS redirection for local Docker HTTP communication (#21)
+      HttpsRedirection__Enabled: "false"
+
       # Override DynamoDB configuration
       DynamoDB__Provider: Local
       DynamoDB__ServiceUrl: http://dynamodb:8000
@@ -21,10 +24,9 @@ services:
       Storage__Provider: Local
       Storage__RootPath: /app/storage
 
-
       # SQL Server connection (#19)
       ConnectionStrings__SwiftSeatDb: "Server=sqlserver,1433;Database=master;User Id=sa;Password=\"${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}\";TrustServerCertificate=True;Connect Timeout=3;"
-    
+
     # Persist uploaded files
     volumes:
       - file-storage-data:/app/storage
@@ -46,6 +48,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: 8080
+
+      # Disable HTTPS redirection for local Docker HTTP communication (#21)
+      HttpsRedirection__Enabled: "false"
+
       ApiSettings__BaseUrl: http://api:8080/
     depends_on:
       - api
@@ -71,7 +77,6 @@ services:
       retries: 10
       start_period: 30s
 
-
   # Local DynamoDB database (#18)
   dynamodb:
     image: amazon/dynamodb-local:2.6.1
@@ -86,11 +91,6 @@ services:
       dynamodb-init:
         condition: service_completed_successfully
 
-
-
-
-
-
   # Initialize DynamoDB volume ownership before database startup (#18)
   dynamodb-init:
     image: amazon/dynamodb-local:2.6.1
@@ -100,8 +100,6 @@ services:
       - dynamodb-data:/home/dynamodblocal/data
     restart: "no"
 
-
-
 volumes:
   sqlserver-data:
     name: swiftseat-sql-data
@@ -109,6 +107,3 @@ volumes:
     name: swiftseat-dynamodb-data
   file-storage-data:
     name: swiftseat-file-storage-data
-
-
-
