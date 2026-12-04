@@ -28,3 +28,18 @@ README.md
 !.git/config
 !.git/packed-refs
 !.git/refs/heads/**
+
+# Exclude local environment files
+**/.env.*
+!**/.env.example
+
+# Exclude certificates and private keys
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
+
+# Exclude local database and backup files
+**/*.mdf
+**/*.ldf
+**/*.bak
