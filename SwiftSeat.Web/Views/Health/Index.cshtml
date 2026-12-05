@@ -1,0 +1,32 @@
+@model bool
+
+@{
+    ViewData["Title"] = "System Health";
+}
+
+<h1>System Health</h1>
+
+<div class="card mt-3">
+    <div class="card-body">
+        <h5>SwiftSeat API</h5>
+
+        @if (Model)
+        {
+            <span class="badge bg-success">
+                Healthy
+            </span>
+            <p class="mt-2">
+                API is connected and ready.
+            </p>
+        }
+        else
+        {
+            <span class="badge bg-danger">
+                Unavailable
+            </span>
+            <p class="mt-2">
+                Unable to communicate with a ready API.
+            </p>
+        }
+    </div>
+</div>
