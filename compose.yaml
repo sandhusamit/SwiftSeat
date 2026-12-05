@@ -13,6 +13,31 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: 8080
 
+      # Disable HTTPS redirection for local Docker HTTP communication (#21)
+      HttpsRedirection__Enabled: "false"
+
+      # Override DynamoDB configuration
+      DynamoDB__Provider: Local
+      DynamoDB__ServiceUrl: http://dynamodb:8000
+
+      # Override file storage configuration
+      Storage__Provider: Local
+      Storage__RootPath: /app/storage
+
+      # SQL Server connection (#19)
+      ConnectionStrings__SwiftSeatDb: "Server=sqlserver,1433;Database=master;User Id=sa;Password=\"${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}\";TrustServerCertificate=True;Connect Timeout=3;"
+
+    # Persist uploaded files
+    volumes:
+      - file-storage-data:/app/storage
+
+    # Start required database dependencies before the API
+    depends_on:
+      dynamodb:
+        condition: service_started
+      sqlserver:
+        condition: service_healthy
+
   web:
     container_name: swiftseat-web
     build:
@@ -23,6 +48,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: 8080
+      ApiSettings__TimeoutSeconds: 10
+
+      # Disable HTTPS redirection for local Docker HTTP communication (#21)
+      HttpsRedirection__Enabled: "false"
+
       ApiSettings__BaseUrl: http://api:8080/
     depends_on:
       - api
@@ -48,6 +78,33 @@ services:
       retries: 10
       start_period: 30s
 
+  # Local DynamoDB database (#18)
+  dynamodb:
+    image: amazon/dynamodb-local:2.6.1
+    container_name: swiftseat-dynamodb
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
+    working_dir: /home/dynamodblocal
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - dynamodb-data:/home/dynamodblocal/data
+    depends_on:
+      dynamodb-init:
+        condition: service_completed_successfully
+
+  # Initialize DynamoDB volume ownership before database startup (#18)
+  dynamodb-init:
+    image: amazon/dynamodb-local:2.6.1
+    user: "0:0"
+    entrypoint: ["chown", "-R", "1000:1000", "/home/dynamodblocal/data"]
+    volumes:
+      - dynamodb-data:/home/dynamodblocal/data
+    restart: "no"
+
 volumes:
   sqlserver-data:
     name: swiftseat-sql-data
+  dynamodb-data:
+    name: swiftseat-dynamodb-data
+  file-storage-data:
+    name: swiftseat-file-storage-data

@@ -485,3 +485,15 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local application configuration
+appsettings.Local.json
+appsettings.*.Local.json
+
+# AWS credentials and private keys
+.aws/
+*.pem
+*.key
+
+# Local infrastructure data
+.local-data/

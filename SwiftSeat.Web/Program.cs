@@ -1,3 +1,6 @@
+using SwiftSeat.Web.Configuration;
+using SwiftSeat.Web.Services;
+
 namespace SwiftSeat.Web
 {
     public class Program
@@ -6,25 +9,58 @@ namespace SwiftSeat.Web
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // Register MVC services
             builder.Services.AddControllersWithViews();
+
+            // Retrieve API configuration
+            var apiSettings = builder.Configuration
+                .GetSection("ApiSettings")
+                .Get<ApiSettings>()
+                ?? throw new InvalidOperationException(
+                    "API configuration is missing.");
+
+            // Register typed HTTP client
+            builder.Services.AddHttpClient<SwiftSeatApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(apiSettings.BaseUrl);
+
+                client.Timeout = TimeSpan.FromSeconds(
+                    apiSettings.TimeoutSeconds);
+
+                // Attach Apigee API key when configured
+                if (!string.IsNullOrWhiteSpace(apiSettings.ApiKey))
+                {
+                    client.DefaultRequestHeaders.Add(
+                        "x-api-key", apiSettings.ApiKey);
+                }
+            });
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // Production error handling
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
-            app.UseHttpsRedirection();
+            // Configurable HTTPS redirection
+            if (app.Configuration.GetValue<bool>(
+                "HttpsRedirection:Enabled", true))
+            {
+                app.UseHttpsRedirection();
+            }
+
+            // Enable routing
             app.UseRouting();
 
+            // Enable authorization
             app.UseAuthorization();
 
+            // Map static assets
             app.MapStaticAssets();
+
+            // Register MVC controller routes
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
