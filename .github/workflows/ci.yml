@@ -1,0 +1,64 @@
+name: SwiftSeat CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Start DynamoDB Local
+        run: |
+          docker run -d \
+            --name swiftseat-ci-dynamodb \
+            -p 127.0.0.1:8000:8000 \
+            amazon/dynamodb-local:2.6.1 \
+            -jar DynamoDBLocal.jar -inMemory -sharedDb
+
+      - name: Wait for DynamoDB
+        run: |
+          for i in {1..30}; do
+            if curl -s --max-time 2 http://127.0.0.1:8000 > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Run tests
+        run: dotnet test --configuration Release --no-build --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/**/*.trx
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f swiftseat-ci-dynamodb || true
