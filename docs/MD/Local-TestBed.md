@@ -70,3 +70,55 @@ Validation date: November 30, 2026.
 This initial test bed validates container startup and independent HTTP endpoint availability.
 
 Database connectivity, MVC-to-API integration, AWS resources and automated integration testing will be implemented in subsequent user stories.
+
+
+## Local Test Harness — US02.10
+
+### Automated Testing
+
+The SwiftSeat.Tests project contains automated tests for Swagger availability, DynamoDB Local read/write operations and local filesystem storage.
+
+Run from the solution root:
+
+```powershell
+dotnet test
+```
+
+### Smoke Testing
+
+```powershell
+. .\docs\Scripts\Test-TestBed.ps1
+
+Test-TestBed -Mode Docker
+
+Test-TestBed -Mode Native
+```
+
+Both configurations validate MVC availability, MVC-to-API communication, API liveness, SQL Server readiness and Swagger availability.
+
+### Postman
+
+Shared Postman collections and environment configurations are available under `docs/Postman`.
+
+### Continuous Integration
+
+The GitHub Actions workflow is defined in `.github/workflows/ci.yml`. It restores dependencies, builds the solution, starts DynamoDB Local, executes automated tests and publishes test results.
+
+### Validation Results
+
+| Test | Result |
+|---|---|
+| Automated xUnit tests | 3/3 passed |
+| Docker smoke tests | 5/5 passed |
+| Native HTTPS smoke tests | 5/5 passed |
+| Build errors | 0 |
+| Analyzer warnings | 5 |
+
+### Evidence
+
+- `docs/Evidence/US02/DockerSmokeTests.png`
+- `docs/Evidence/US02/NativeSmokeTests.png`
+
+### Known Limitations
+
+Five non-blocking xUnit cancellation-token analyzer warnings remain. Smoke tests currently validate infrastructure readiness rather than business functionality.
