@@ -1,22 +1,28 @@
 # SwiftSeat
 
-COMP306 — Cloud Computing | Centennial College | Fall 2026
-
-SwiftSeat is a cloud-based event booking and ticket management system built using ASP.NET Core and AWS.
+SwiftSeat is a cloud-based event booking and ticket management system designed for educational institutions, charities, community organizations and independent event organizers.
 
 ## Team
 
-| Member | Development Branch |
-|---|---|
-| Samit Sandhu | `sam` |
-| Adrian Myers | `adrian` |
-| Dray D'Cruz | `dray` |
+| Member |
+|---|
+| Samit Sandhu |
+| Adrian Myers |
+| Dray D'Cruz |
 
 ## Technology Stack
 
 - ASP.NET Core 10 MVC
 - ASP.NET Core 10 Web API
+- Entity Framework Core
+- SQL Server
+- DynamoDB
 - Docker and Docker Compose
+- xUnit
+- GitHub Actions
+
+### Planned Cloud Infrastructure
+
 - AWS ECS Fargate
 - Amazon RDS — SQL Server
 - Amazon DynamoDB
@@ -28,52 +34,81 @@ SwiftSeat is a cloud-based event booking and ticket management system built usin
 ### Prerequisites
 
 - Git
-- Visual Studio with .NET 10 SDK
+- .NET 10 SDK
+- Visual Studio Community
 - Docker Desktop
 - GitHub CLI (optional)
 
-### Clone the Repository
+### Clone Repository
 
 ```powershell
 git clone https://github.com/sandhusamit/SwiftSeat.git
 cd SwiftSeat
 ```
 
-Switch to your assigned branch:
+Switch to the appropriate task or integration branch when working on an active issue.
+
+### Configure Environment
 
 ```powershell
-git switch adrian
+Copy-Item .env.example .env
 ```
 
-Replace `adrian` with your assigned branch name.
+Replace the password placeholder in `.env` with a strong local development password.
 
-### Start the Test Bed
+| Variable | Example |
+|---|---|
+| SQL_SERVER_PORT | 1433 |
+| MSSQL_SA_PASSWORD | CHANGE_ME |
+| MSSQL_PID | Developer |
+| ACCEPT_EULA | Y |
+
+Never commit `.env` or actual credentials.
+
+### Start Local Environment
 
 Ensure Docker Desktop is running.
 
 ```powershell
-docker compose up --build -d
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose ps -a
 ```
 
 ### Application Endpoints
 
-| Application | URL |
+| Service | Endpoint |
 |---|---|
 | MVC | http://localhost:7100 |
-| API | http://localhost:7101/weatherforecast |
+| API | http://localhost:7101 |
+| Swagger | http://localhost:7101/swagger/index.html |
+| API Liveness | http://localhost:7101/health/live |
+| API Readiness | http://localhost:7101/health/ready |
+| SQL Server | 127.0.0.1:1433 |
+| DynamoDB Local | http://localhost:8000 |
 
-### Run Smoke Tests
+SQL Server's host port can be changed through `.env`.
+
+### Validate Environment
 
 ```powershell
-. .\docs\Scripts\Test-TestBed.ps1
-Test-TestBed
+dotnet build
+dotnet test
+
+curl.exe -i http://localhost:7101/health/live
+curl.exe -i http://localhost:7101/health/ready
+curl.exe -I http://localhost:7100/
 ```
 
-### Stop the Test Bed
+DynamoDB Local must be running before executing integration tests.
+
+### Stop Environment
 
 ```powershell
 docker compose down
 ```
+
+Named volumes preserve local database and file storage data. Do not use the `-v` option unless intentionally resetting local data.
 
 ## Solution Structure
 
@@ -82,55 +117,79 @@ docker compose down
 | SwiftSeat.Web | MVC presentation layer |
 | SwiftSeat.API | REST API and application logic |
 | SwiftSeat.Contracts | Shared DTOs and contracts |
-| SwiftSeat.Data | Data persistence and access |
+| SwiftSeat.Data | Persistence and storage providers |
+| SwiftSeat.Tests | Automated tests |
+
+## Local Architecture
+
+![Local Docker Architecture](docs/Diagrams/Local_Arch_Docker.png)
+
+Docker Compose manages the API, MVC application, SQL Server, DynamoDB Local and DynamoDB volume initialization.
+
+Application images contain no database engines. Database services run in separate containers.
 
 ## Development Workflow
 
-1. Volunteer for an issue from the Ready column.
-2. Assign yourself to the issue.
-3. Move the issue to In progress.
-4. Synchronize your development branch with main.
-5. Implement the assigned requirements.
-6. Validate against the acceptance criteria.
-7. Update relevant documentation.
-8. Commit and push to your assigned branch.
-9. Create a pull request targeting main.
-10. Move the issue to In review.
-11. Await integration testing and approval from Samit.
+Development follows a hierarchical branching strategy:
 
-### Synchronizing Your Branch
-
-```powershell
-git fetch origin
-git merge origin/main
+```text
+main
+└── User Story Integration
+    └── Work Package Integration
+        └── Task Branch
 ```
 
-### Committing Changes
+1. Volunteer for an issue in Ready.
+2. Assign yourself and move it to In progress.
+3. Create a task branch from its immediate parent integration branch.
+4. Implement the assigned requirements.
+5. Validate acceptance criteria.
+6. Update documentation and evidence.
+7. Commit and push the task branch.
+8. Create a pull request targeting the immediate parent.
+9. Move the issue to In review.
+10. Await technical lead approval.
 
-Reference the actual GitHub issue number in every relevant commit.
+Never push directly to main or integration branches.
+
+## Troubleshooting
+
+| Problem | Resolution |
+|---|---|
+| Docker daemon unavailable | Start Docker Desktop |
+| SQL Server unhealthy | Verify password, port and container logs |
+| API readiness returns 503 | Verify SQL Server availability and connection configuration |
+| Native SQL connection fails | Use tcp:127.0.0.1 with the configured host port |
+| DynamoDB permission errors | Verify the initialization container exited successfully |
+| MVC unavailable | Verify the web container is running |
+| Port already occupied | Stop the conflicting application or adjust the host port |
+
+Inspect service logs using:
 
 ```powershell
-git add .
-git commit -m "Implement assigned functionality (#25)"
-git push
+docker compose logs --tail 50 api
+docker compose logs --tail 50 web
+docker compose logs --tail 50 sqlserver
+docker compose logs --tail 50 dynamodb
 ```
 
-## Development Rules
+## Documentation
 
-- Never push directly to main.
-- Only develop on your assigned branch.
-- Only work on assigned issues.
-- Do not commit credentials or secrets.
-- Do not submit unfinished functionality for integration.
-- Synchronize regularly with main.
-- All changes to main require a pull request.
-
-## Project Resources
-
+- [Local Test Bed](docs/MD/Local-TestBed.md)
+- [Local Architecture](docs/MD/local-architecture.md)
+- [SQL Server Configuration](docs/MD/Local-SQLServer.md)
+- [Local Storage](docs/MD/LocalStorage.md)
+- [Database Health](docs/MD/DatabaseHealth.md)
 - [GitHub Project Board](https://github.com/users/sandhusamit/projects/5)
 - [GitHub Issues](https://github.com/sandhusamit/SwiftSeat/issues)
-- [Local Test Bed Documentation](docs/MD/Local-TestBed.md)
 
 ## Current Status
 
-Initial repository, project workflow and containerized test bed established. Application functionality is under development.
+The local development environment includes containerized application services, SQL Server connectivity, DynamoDB Local, persistent filesystem storage and API health endpoints.
+
+Local infrastructure validation completed on December 4, 2026, with three automated tests passing. Application functionality and cloud deployment remain under development.
+
+
+## Validation Evidence
+
+- [US02 Local Environment Validation](docs/Evidence/US02/LocalEnvironmentValidation.png)
