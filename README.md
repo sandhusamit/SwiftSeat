@@ -193,3 +193,12 @@ Local infrastructure validation completed on December 4, 2026, with three automa
 ## Validation Evidence
 
 - [US02 Local Environment Validation](docs/Evidence/US02/LocalEnvironmentValidation.png)
+## Data Model and Storage
+
+- [US03 Design Specification](docs/MD/US03-DataModelSpecification.md)
+- [US03 Implementation](docs/MD/US03-Implementation.md)
+- [Entity Relationship Diagram](docs/Diagrams/US03/ERD_US03_V2.png)
+
+### Initialize Development Data
+
+    docker compose run --rm --no-deps api --seed

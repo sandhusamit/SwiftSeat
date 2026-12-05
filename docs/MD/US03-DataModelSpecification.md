@@ -1,13 +1,13 @@
-# SwiftSeat — US03 Data Model and Shared Contracts
+﻿# SwiftSeat â€” US03 Data Model and Shared Contracts
 
 ## 1. Overview
 
 | Property | Value |
 |---|---|
-| User Story | US03 — Data model and shared contracts |
+| User Story | US03 â€” Data model and shared contracts |
 | Parent Issue | #26 |
 | Design Issue | #27 |
-| Milestone | M1 — Foundation |
+| Milestone | M1 â€” Foundation |
 | Dependency | US02 |
 | Version | 1.0 |
 
@@ -57,8 +57,8 @@ Roles: Customer, Organizer, Admin.
 | Field | Type | Constraint |
 |---|---|---|
 | EventId | int | PK, Identity |
-| OrganizerId | int | FK — Users |
-| VenueId | int | FK — Venues |
+| OrganizerId | int | FK â€” Users |
+| VenueId | int | FK â€” Venues |
 | Title | nvarchar(200) | Required |
 | Description | nvarchar(2000) | Required |
 | Category | nvarchar(100) | Required |
@@ -74,7 +74,7 @@ Statuses: Draft, Published, Cancelled, Completed.
 | Field | Type | Constraint |
 |---|---|---|
 | TicketCategoryId | int | PK, Identity |
-| EventId | int | FK — Events |
+| EventId | int | FK â€” Events |
 | Name | nvarchar(100) | Required |
 | Price | decimal(18,2) | Non-negative |
 
@@ -85,8 +85,8 @@ Unique constraint: EventId + Name.
 | Field | Type | Constraint |
 |---|---|---|
 | EventSeatId | int | PK, Identity |
-| EventId | int | FK — Events |
-| TicketCategoryId | int | FK — TicketCategories |
+| EventId | int | FK â€” Events |
+| TicketCategoryId | int | FK â€” TicketCategories |
 | SeatLabel | nvarchar(30) | Required |
 
 Unique constraint: EventId + SeatLabel.
@@ -98,8 +98,8 @@ The selected ticket category must belong to the same event.
 | Field | Type | Constraint |
 |---|---|---|
 | BookingId | int | PK, Identity |
-| UserId | int | FK — Users |
-| EventId | int | FK — Events |
+| UserId | int | FK â€” Users |
+| EventId | int | FK â€” Events |
 | TotalAmount | decimal(18,2) | Non-negative |
 | Status | nvarchar(20) | Required |
 | CreatedAtUtc | datetime2 | Required |
@@ -111,9 +111,9 @@ Statuses: Pending, Confirmed, Cancelled.
 | Field | Type | Constraint |
 |---|---|---|
 | TicketId | int | PK, Identity |
-| BookingId | int | FK — Bookings |
-| EventSeatId | int | FK — EventSeats |
-| EventId | int | FK — Events |
+| BookingId | int | FK â€” Bookings |
+| EventSeatId | int | FK â€” EventSeats |
+| EventId | int | FK â€” Events |
 | UnitPrice | decimal(18,2) | Non-negative |
 | TicketCode | nvarchar(100) | Unique |
 | FileKey | nvarchar(512) | Nullable |
@@ -397,8 +397,8 @@ Use fake development data only.
 
 ## 14. Required Diagrams
 
-- docs/Diagrams/US03-ERD.mmd
-- docs/Diagrams/US03-ClassDiagram.mmd
+- docs/Diagrams/US03/US03-ERD.mmd
+- docs/Diagrams/US03/US03-ClassDiagram.mmd
 
 ## 15. Implementation Responsibilities
 
@@ -420,3 +420,4 @@ Use fake development data only.
 - Simulated purchases without payment processing.
 - Cross-storage reconciliation will be implemented during booking management.
 - Production authentication, authorization and business operations are implemented in subsequent user stories.
+
