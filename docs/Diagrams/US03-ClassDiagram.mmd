@@ -1,0 +1,84 @@
+classDiagram
+    class User
+    class Venue
+    class Event
+    class TicketCategory
+    class EventSeat
+    class Booking
+    class Ticket
+
+    class SwiftSeatDbContext
+    class IUserRepository
+    class IEventRepository
+    class IBookingRepository
+    class ISeatInventoryRepository
+    class ISeatHoldRepository
+    class IActivityLogRepository
+    class IFileStorage
+
+    class UserRepository
+    class EventRepository
+    class BookingRepository
+    class DynamoDbSeatInventoryRepository
+    class DynamoDbSeatHoldRepository
+    class DynamoDbActivityLogRepository
+    class LocalFileStorage
+    class S3FileStorage
+
+    class UserDto
+    class EventDto
+    class BookingDto
+    class MappingProfile
+
+    class UsersController
+    class EventsController
+    class BookingsController
+    class SwiftSeatApiClient
+
+    User "1" --> "*" Event
+    User "1" --> "*" Booking
+    Venue "1" --> "*" Event
+    Event "1" --> "*" TicketCategory
+    Event "1" --> "*" EventSeat
+    TicketCategory "1" --> "*" EventSeat
+    Event "1" --> "*" Booking
+    Event "1" --> "*" Ticket
+    Booking "1" --> "*" Ticket
+    EventSeat "1" --> "*" Ticket
+
+    SwiftSeatDbContext --> User
+    SwiftSeatDbContext --> Venue
+    SwiftSeatDbContext --> Event
+    SwiftSeatDbContext --> TicketCategory
+    SwiftSeatDbContext --> EventSeat
+    SwiftSeatDbContext --> Booking
+    SwiftSeatDbContext --> Ticket
+
+    UserRepository ..|> IUserRepository
+    EventRepository ..|> IEventRepository
+    BookingRepository ..|> IBookingRepository
+
+    UserRepository --> SwiftSeatDbContext
+    EventRepository --> SwiftSeatDbContext
+    BookingRepository --> SwiftSeatDbContext
+
+    DynamoDbSeatInventoryRepository ..|> ISeatInventoryRepository
+    DynamoDbSeatHoldRepository ..|> ISeatHoldRepository
+    DynamoDbActivityLogRepository ..|> IActivityLogRepository
+
+    LocalFileStorage ..|> IFileStorage
+    S3FileStorage ..|> IFileStorage
+
+    UsersController ..> IUserRepository
+    EventsController ..> IEventRepository
+    BookingsController ..> IBookingRepository
+    BookingsController ..> ISeatHoldRepository
+    BookingsController ..> ISeatInventoryRepository
+
+    MappingProfile ..> UserDto
+    MappingProfile ..> EventDto
+    MappingProfile ..> BookingDto
+
+    SwiftSeatApiClient ..> UserDto
+    SwiftSeatApiClient ..> EventDto
+    SwiftSeatApiClient ..> BookingDto

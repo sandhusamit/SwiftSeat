@@ -1,0 +1,70 @@
+erDiagram
+    Users ||--o{ Events : organizes
+    Users ||--o{ Bookings : places
+    Venues ||--o{ Events : hosts
+    Events ||--o{ TicketCategories : defines
+    Events ||--o{ EventSeats : contains
+    TicketCategories ||--o{ EventSeats : classifies
+    Events ||--o{ Bookings : receives
+    Events ||--o{ Tickets : issues
+    Bookings ||--o{ Tickets : includes
+    EventSeats ||--o{ Tickets : allocated_to
+
+    Users {
+        int UserId PK
+        string FullName
+        string Email UK
+        string PasswordHash
+        string Role
+        bool IsActive
+        datetime CreatedAtUtc
+    }
+    Venues {
+        int VenueId PK
+        string Name
+        string Address
+        string City
+        int Capacity
+    }
+    Events {
+        int EventId PK
+        int OrganizerId FK
+        int VenueId FK
+        string Title
+        string Description
+        string Category
+        datetime StartAtUtc
+        datetime EndAtUtc
+        string Status
+        string PosterKey
+    }
+    TicketCategories {
+        int TicketCategoryId PK
+        int EventId FK
+        string Name
+        decimal Price
+    }
+    EventSeats {
+        int EventSeatId PK
+        int EventId FK
+        int TicketCategoryId FK
+        string SeatLabel
+    }
+    Bookings {
+        int BookingId PK
+        int UserId FK
+        int EventId FK
+        decimal TotalAmount
+        string Status
+        datetime CreatedAtUtc
+    }
+    Tickets {
+        int TicketId PK
+        int BookingId FK
+        int EventSeatId FK
+        int EventId FK
+        decimal UnitPrice
+        string TicketCode UK
+        string FileKey
+        string Status
+    }
