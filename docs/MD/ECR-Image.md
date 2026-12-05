@@ -17,6 +17,7 @@ Use the full commit SHA for the immutable tag. Record the digest shown by ECR af
 
 ## Pull the image with PowerShell
 
+The teammate pulling the image needs AWS credentials for an identity authorized to get an ECR login token and pull from this repository (`ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`, and `ecr:BatchCheckLayerAvailability`).
 
 ```powershell
 $Region = "<region>"
