@@ -1,0 +1,135 @@
+﻿{
+    "item":  [
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{mvcUrl}}/",
+                                     "header":  [
+
+                                                ]
+                                 },
+                     "name":  "MVC Homepage",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"Status is 200\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{mvcUrl}}/Health",
+                                     "header":  [
+
+                                                ]
+                                 },
+                     "name":  "MVC Health",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"Status is 200\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});",
+                                                                   "pm.test(\u0027Expected response\u0027, function () {",
+                                                                   "    pm.expect(pm.response.text()).to.include(\u0027API is connected and ready.\u0027);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{apiUrl}}/health/live",
+                                     "header":  [
+
+                                                ]
+                                 },
+                     "name":  "API Liveness",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"Status is 200\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});",
+                                                                   "pm.test(\u0027Expected response\u0027, function () {",
+                                                                   "    pm.expect(pm.response.text()).to.include(\u0027Healthy\u0027);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{apiUrl}}/health/ready",
+                                     "header":  [
+
+                                                ]
+                                 },
+                     "name":  "API Readiness",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"Status is 200\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});",
+                                                                   "pm.test(\u0027Expected response\u0027, function () {",
+                                                                   "    pm.expect(pm.response.text()).to.include(\u0027Healthy\u0027);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{apiUrl}}/swagger/v1/swagger.json",
+                                     "header":  [
+
+                                                ]
+                                 },
+                     "name":  "Swagger",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"Status is 200\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});",
+                                                                   "pm.test(\u0027Expected response\u0027, function () {",
+                                                                   "    pm.expect(pm.response.text()).to.include(\u0027openapi\u0027);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 }
+             ],
+    "info":  {
+                 "name":  "SwiftSeat - Local Test Harness",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             }
+}

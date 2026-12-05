@@ -48,6 +48,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: 8080
+      ApiSettings__TimeoutSeconds: 10
 
       # Disable HTTPS redirection for local Docker HTTP communication (#21)
       HttpsRedirection__Enabled: "false"
