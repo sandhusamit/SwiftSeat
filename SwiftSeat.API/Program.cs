@@ -1,4 +1,4 @@
-using Amazon;
+﻿using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using SwiftSeat.Data.Configuration;
@@ -19,6 +19,7 @@ namespace SwiftSeat.API
 
             // Register API services
             builder.Services.AddControllers();
+            builder.Services.AddAutoMapper(cfg => { }, typeof(SwiftSeat.API.Mapping.DomainMappingProfile).Assembly);
             builder.Services.AddSwaggerGen();
             // ==========================================
             // SQL Server Configuration (#19)
