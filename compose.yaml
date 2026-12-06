@@ -1,4 +1,4 @@
-name: swiftseat
+﻿name: swiftseat
 
 services:
 
@@ -25,7 +25,7 @@ services:
       Storage__RootPath: /app/storage
 
       # SQL Server connection (#19)
-      ConnectionStrings__SwiftSeatDb: "Server=sqlserver,1433;Database=master;User Id=sa;Password=\"${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}\";TrustServerCertificate=True;Connect Timeout=3;"
+      ConnectionStrings__SwiftSeatDb: "Server=sqlserver,1433;Database=SwiftSeatDb;User Id=sa;Password=\"${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}\";TrustServerCertificate=True;Connect Timeout=3;"
 
     # Persist uploaded files
     volumes:

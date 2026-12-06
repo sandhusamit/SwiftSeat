@@ -1,4 +1,4 @@
-using Amazon;
+﻿using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using SwiftSeat.Data.Configuration;
@@ -19,6 +19,7 @@ namespace SwiftSeat.API
 
             // Register API services
             builder.Services.AddControllers();
+            builder.Services.AddAutoMapper(cfg => { }, typeof(SwiftSeat.API.Mapping.DomainMappingProfile).Assembly);
             builder.Services.AddSwaggerGen();
             // ==========================================
             // SQL Server Configuration (#19)
@@ -118,6 +119,30 @@ namespace SwiftSeat.API
 
             var app = builder.Build();
 
+            // Explicit development initialization (#30)
+            if (args.Contains("--seed"))
+            {
+                if (!app.Environment.IsDevelopment())
+                {
+                    throw new InvalidOperationException(
+                        "Seeding is restricted to Development.");
+                }
+
+                if (storageOptions.Provider != "Local" ||
+                    dynamoOptions.Provider != "Local")
+                {
+                    throw new InvalidOperationException(
+                        "Demo seeding requires local storage providers.");
+                }
+
+                SwiftSeat.API.Initialization.DevelopmentInitializer
+                    .RunAsync(app.Services)
+                    .GetAwaiter()
+                    .GetResult();
+
+                return;
+            }
+
             // Configure the HTTP request pipeline
             if (app.Environment.IsDevelopment())
             {
@@ -151,3 +176,4 @@ namespace SwiftSeat.API
         }
     }
 }
+
