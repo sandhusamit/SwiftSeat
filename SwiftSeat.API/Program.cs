@@ -16,7 +16,28 @@ namespace SwiftSeat.API
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            // Construct the cloud database connection string
+            // using credentials injected by ECS.
+            var dbHost = builder.Configuration["Database:Host"];
+            var dbUser = builder.Configuration["Database:Username"];
+            var dbPassword = builder.Configuration["Database:Password"];
 
+            if (!string.IsNullOrWhiteSpace(dbHost))
+            {
+                var connection = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder
+                {
+                    DataSource = $"{dbHost},1433",
+                    InitialCatalog = "SwiftSeatDb",
+                    UserID = dbUser,
+                    Password = dbPassword,
+                    Encrypt = true,
+                    TrustServerCertificate = false,
+                    ConnectTimeout = 10
+                };
+
+                builder.Configuration["ConnectionStrings:SwiftSeatDb"] =
+                    connection.ConnectionString;
+            }
             // Register API services
             builder.Services.AddControllers();
             builder.Services.AddSwaggerGen();
@@ -117,7 +138,19 @@ namespace SwiftSeat.API
             // ==========================================
 
             var app = builder.Build();
+            // Apply database migrations as a one-off deployment operation.
+            if (args.Contains("--migrate"))
+            {
+                using var scope = app.Services.CreateScope();
 
+                var db = scope.ServiceProvider
+                    .GetRequiredService<SwiftSeatDbContext>();
+
+                await db.Database.MigrateAsync();
+
+                Console.WriteLine("Database migration completed.");
+                return;
+            }
             // Configure the HTTP request pipeline
             if (app.Environment.IsDevelopment())
             {
