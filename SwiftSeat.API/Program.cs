@@ -13,7 +13,7 @@ namespace SwiftSeat.API
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             // Construct the cloud database connection string
@@ -180,7 +180,7 @@ namespace SwiftSeat.API
                 Predicate = check => check.Tags.Contains("ready")
             });
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
