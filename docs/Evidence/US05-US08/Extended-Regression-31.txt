@@ -1,0 +1,34 @@
+PASS Venue list (expected 200; actual 200)
+PASS Create disposable event (expected 201; actual 201)
+PASS Other organizer cannot edit event (expected 403; actual 403)
+PASS Combined city/category/date filters (expected 200; actual 200)
+PASS Search includes expected event
+PASS Future date filter (expected 200; actual 200)
+PASS Search excludes event outside date filter
+PASS Invalid pagination rejected (expected 400; actual 400)
+PASS Poster upload
+PASS Poster retrieved with matching content
+PASS Create three seats (expected 200; actual 200)
+PASS Read seat list (expected 200; actual 200)
+PASS Concurrent competing holds: one success, one conflict
+PASS Concurrent confirmations: create plus idempotent retry
+PASS Concurrent retry returns same booking
+PASS Read confirmed booking (expected 200; actual 200)
+PASS One active ticket and server-calculated amount
+PASS Acquire expiry fixture (expected 200; actual 200)
+PASS Expired hold confirmation rejected (expected 409; actual 409)
+PASS Expired seat can be held again (expected 200; actual 200)
+PASS Release replacement hold (expected 204; actual 204)
+PASS Ticket retry reports unavailable storage (expected 503; actual 503)
+PASS Booking survives ticket storage failure (expected 200; actual 200)
+PASS SQL confirmation survives storage failure
+PASS Retry restores ticket (expected 200; actual 200)
+PASS Ticket retry does not duplicate metadata
+PASS Recovered ticket download (expected 200; actual 200)
+PASS DynamoDB ticket activity present after retry
+Container swiftseat-expiry-98c815a404 Creating
+Container swiftseat-expiry-98c815a404 Created
+PASS Isolated JWT test API started
+PASS Valid JWT control (expected 200; actual 200)
+PASS Correctly signed expired JWT rejected (expected 401; actual 401)
+Extended regression passed: 31 checks. MVC and AWS still require separate evidence.
