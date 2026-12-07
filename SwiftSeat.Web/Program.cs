@@ -8,6 +8,17 @@ namespace SwiftSeat.Web
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            // Optional TLS endpoint for the restricted cloud demonstration.
+            var pfx = builder.Configuration["DemoTls:PfxBase64"];
+            if (!string.IsNullOrWhiteSpace(pfx))
+            {
+                var certificate = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12(
+                    Convert.FromBase64String(pfx), builder.Configuration["DemoTls:Password"],
+                    System.Security.Cryptography.X509Certificates.X509KeyStorageFlags.EphemeralKeySet);
+                builder.WebHost.ConfigureKestrel(options =>
+                    options.ListenAnyIP(8080, listener => listener.UseHttps(certificate)));
+            }
+
 
             // Register MVC services
             builder.Services.AddControllersWithViews(o=>o.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));

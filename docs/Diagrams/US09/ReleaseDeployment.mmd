@@ -1,0 +1,33 @@
+flowchart TD
+  Browser[Tester browser] -->|HTTPS 8080 / test CA| Web
+  Web -->|HTTPS / API key + user JWT| Gateway[Apigee]
+  Gateway -->|HTTPS 8080 / trusted backend CA| API
+  Tester[Direct acceptance runner] -->|HTTPS 8080 / restricted IP| API
+  subgraph AWS[Existing AWS account - us-east-1]
+    ECR[ECR commit-tagged images]
+    Secrets[Secrets Manager]
+    Logs[CloudWatch]
+    subgraph VPC[Default VPC - public task subnets]
+      Web[MVC standalone Fargate task]
+      API[API standalone Fargate task]
+      Seed[One-off migration/seed task - exits]
+      RDS[(Private RDS SQL Server)]
+    end
+    DDB[(DynamoDB)]
+    S3[(Private S3)]
+    ECR -.-> API
+    ECR -.-> Web
+    ECR -.-> Seed
+    Secrets -. ECS execution role .-> API
+    Secrets -. ECS execution role .-> Web
+    Secrets -. ECS execution role .-> Seed
+    API -->|TLS 1433| RDS
+    Seed --> RDS
+    API --> DDB
+    API --> S3
+    Seed --> DDB
+    Seed --> S3
+    API --> Logs
+    Seed --> Logs
+    Web --> Logs
+  end

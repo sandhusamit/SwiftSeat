@@ -7,7 +7,7 @@ namespace SwiftSeat.API.Initialization;
 
 public static class DatabaseSeeder
 {
-    public static async Task SeedAsync(SwiftSeatDbContext db)
+    public static async Task SeedAsync(SwiftSeatDbContext db, string? cloudPassword = null)
     {
         await db.Database.MigrateAsync();
 
@@ -35,9 +35,14 @@ public static class DatabaseSeeder
                 };
 
                 user.PasswordHash =
-                    hasher.HashPassword(user, "SwiftSeatDemo!2026");
+                    hasher.HashPassword(user, cloudPassword ?? "SwiftSeatDemo!2026");
 
                 db.Users.Add(user);
+            }
+            else if (cloudPassword != null)
+            {
+                // Reset only synthetic demo accounts in the dedicated test database.
+                user.PasswordHash = hasher.HashPassword(user, cloudPassword);
             }
 
             var venueName = $"Demo Venue {i:D2}";

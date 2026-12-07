@@ -1,0 +1,21 @@
+sequenceDiagram
+ actor Customer
+ participant MVC
+ participant Apigee
+ participant API
+ participant DDB as DynamoDB
+ participant SQL as RDS
+ participant S3
+ Customer->>MVC: Select seats
+ MVC->>Apigee: Hold request + app key + JWT
+ Apigee->>API: Forward verified request
+ API->>DDB: Conditional hold
+ API-->>MVC: Hold ID
+ Customer->>MVC: Confirm booking
+ MVC->>Apigee: Confirmation + credentials
+ Apigee->>API: Forward
+ API->>SQL: Commit booking and unique active tickets
+ API->>S3: Store QR ticket
+ API->>DDB: Record activity / reconcile hold
+ API-->>MVC: Confirmation
+ MVC-->>Customer: Authorized ticket link

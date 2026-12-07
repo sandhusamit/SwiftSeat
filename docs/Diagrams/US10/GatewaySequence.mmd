@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor U as Customer
+  participant W as MVC
+  participant G as Apigee
+  participant A as REST API
+  participant D as Data stores
+  U->>W: HTTPS sign in / form action
+  W->>G: HTTPS + x-api-key + optional Bearer JWT
+  G->>G: Verify API Key and product entitlement
+  alt Missing or invalid key
+    G-->>W: Reject request
+  else Valid app key
+    G->>A: TLS target request (retain Authorization)
+    A->>A: Validate JWT and resource ownership where required
+    A->>D: Authorized operation
+    D-->>A: Result
+    A-->>G: HTTP status and response
+    G-->>W: Response
+  end
+  W-->>U: MVC response

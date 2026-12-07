@@ -6,7 +6,7 @@ namespace SwiftSeat.API.Initialization;
 
 public static class DevelopmentInitializer
 {
-    public static async Task RunAsync(IServiceProvider services)
+    public static async Task RunAsync(IServiceProvider services, string? cloudPassword = null)
     {
         using var scope = services.CreateScope();
 
@@ -21,8 +21,8 @@ public static class DevelopmentInitializer
 
         Console.WriteLine("=== SwiftSeat Development Initialization ===");
 
-        await DatabaseSeeder.SeedAsync(db);
-        await DynamoDbSeeder.SeedAsync(dynamo, db);
+        await DatabaseSeeder.SeedAsync(db, cloudPassword);
+        await DynamoDbSeeder.SeedAsync(dynamo, db, manageTables: cloudPassword == null);
         await FileStorageSeeder.SeedAsync(storage, db);
 
         Console.WriteLine("=== INITIALIZATION COMPLETE ===");

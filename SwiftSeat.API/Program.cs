@@ -22,6 +22,17 @@ namespace SwiftSeat.API
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            // Optional TLS endpoint for the restricted cloud demonstration.
+            var pfx = builder.Configuration["DemoTls:PfxBase64"];
+            if (!string.IsNullOrWhiteSpace(pfx))
+            {
+                var certificate = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12(
+                    Convert.FromBase64String(pfx), builder.Configuration["DemoTls:Password"],
+                    System.Security.Cryptography.X509Certificates.X509KeyStorageFlags.EphemeralKeySet);
+                builder.WebHost.ConfigureKestrel(options =>
+                    options.ListenAnyIP(8080, listener => listener.UseHttps(certificate)));
+            }
+
 
             // ==========================================
             // Cloud Database Configuration (US04)
@@ -268,6 +279,18 @@ namespace SwiftSeat.API
             }
 
             // Explicit development initialization (#30)
+            // Explicit, isolated synthetic-data initialization; never an HTTP endpoint.
+            if (args.Contains("--seed-cloud"))
+            {
+                var password = app.Configuration["CloudSeed:Password"];
+                if (!app.Environment.IsProduction() ||
+                    !app.Configuration.GetValue<bool>("CloudSeed:Enabled") ||
+                    storageOptions.Provider != "AWS" || dynamoOptions.Provider != "AWS" ||
+                    string.IsNullOrWhiteSpace(password) || password.Length < 16)
+                    throw new InvalidOperationException("Cloud demo seed requires explicit enablement, AWS providers and a private password of at least 16 characters.");
+                await SwiftSeat.API.Initialization.DevelopmentInitializer.RunAsync(app.Services, password);
+                return;
+            }
             if (args.Contains("--seed"))
             {
                 if (!app.Environment.IsDevelopment())
