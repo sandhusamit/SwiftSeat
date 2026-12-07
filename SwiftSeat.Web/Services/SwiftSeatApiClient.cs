@@ -16,6 +16,15 @@ namespace SwiftSeat.Web.Services
             if(!string.IsNullOrEmpty(token)) request.Headers.Authorization=new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer",token);
             return await _httpClient.SendAsync(request);
         }
+        public async Task<HttpResponseMessage> UploadAsync(string path,IFormFile file,string? token)
+        {
+            using var content=new MultipartFormDataContent();
+            using var stream=file.OpenReadStream();
+            content.Add(new StreamContent(stream),"file",file.FileName);
+            using var request=new HttpRequestMessage(HttpMethod.Post,path){Content=content};
+            if(!string.IsNullOrEmpty(token)) request.Headers.Authorization=new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer",token);
+            return await _httpClient.SendAsync(request);
+        }
         // Check whether the API is ready
         public async Task<bool> IsHealthyAsync()
         {

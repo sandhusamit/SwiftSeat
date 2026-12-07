@@ -1,0 +1,11 @@
+@model List<SwiftSeat.Contracts.Events.VenueDto>
+<h1>Create event</h1>
+<p>@TempData["Result"]</p>
+<form asp-action="Create" method="post" class="d-grid gap-2" style="max-width:650px">
+<label>Title</label><input name="Title" class="form-control" required maxlength="200" />
+<label>Description</label><textarea name="Description" class="form-control" required maxlength="2000"></textarea>
+<label>Category</label><input name="Category" class="form-control" required maxlength="100" />
+<label>Venue</label><select name="VenueId" class="form-select">@foreach(var v in Model){<option value="@v.VenueId">@v.Name – @v.City (capacity @v.Capacity)</option>}</select>
+<label>Start (UTC)</label><input name="StartAtUtc" type="datetime-local" class="form-control" required />
+<label>End (UTC)</label><input name="EndAtUtc" type="datetime-local" class="form-control" required />
+<button class="btn btn-primary">Publish</button></form>

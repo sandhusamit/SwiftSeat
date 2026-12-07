@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Published: Organizer creates event
+    Published --> Draft: Owner hides (no confirmed bookings)
+    Draft --> Published: Owner republishes
+    Published --> Cancelled: Cancel (no confirmed bookings)
+    Draft --> Cancelled: Cancel
+    Published --> Completed: After event ends
+    Draft --> Completed: After event ends
+    Cancelled --> [*]
+    Completed --> [*]
