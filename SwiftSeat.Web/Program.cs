@@ -10,7 +10,11 @@ namespace SwiftSeat.Web
             var builder = WebApplication.CreateBuilder(args);
 
             // Register MVC services
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(o=>o.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
+            builder.Services.AddDistributedMemoryCache();
+            builder.Services.AddSession(o=>{o.Cookie.HttpOnly=true;o.Cookie.IsEssential=true;o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always;});
+            builder.Services.AddAuthentication("SwiftSeatCookie").AddCookie("SwiftSeatCookie",o=>{o.LoginPath="/Accounts/Login";o.Cookie.HttpOnly=true;o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always;});
+            builder.Services.AddAuthorization();
 
             // Retrieve API configuration
             var apiSettings = builder.Configuration
@@ -55,6 +59,8 @@ namespace SwiftSeat.Web
             app.UseRouting();
 
             // Enable authorization
+            app.UseSession();
+            app.UseAuthentication();
             app.UseAuthorization();
 
             // Map static assets

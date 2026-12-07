@@ -1,4 +1,11 @@
-﻿using Amazon;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using SwiftSeat.API.Security;
+using SwiftSeat.Data.Repositories;
+using Microsoft.AspNetCore.Identity;
+using SwiftSeat.Data.Entities;
+using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using SwiftSeat.Data.Configuration;
@@ -19,6 +26,28 @@ namespace SwiftSeat.API
 
             // Register API services
             builder.Services.AddControllers();
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+            builder.Services.AddSingleton<TokenService>();
+            var jwtKey = builder.Configuration["Jwt:Key"];
+            if (string.IsNullOrEmpty(jwtKey) && builder.Environment.IsDevelopment())
+                jwtKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
+            if (string.IsNullOrEmpty(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+                throw new InvalidOperationException("Configure Jwt:Key (at least 32 bytes).");
+            builder.Configuration["Jwt:Key"] = jwtKey;
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o => {
+                o.TokenValidationParameters = new TokenValidationParameters {
+                    ValidateIssuer = true, ValidIssuer = "SwiftSeat", ValidateAudience = true,
+                    ValidAudience = "SwiftSeat.Web", ValidateLifetime = true, ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)), ClockSkew = TimeSpan.Zero
+                };
+                o.Events = new JwtBearerEvents { OnTokenValidated = async ctx => {
+                    var id = ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                    var db = ctx.HttpContext.RequestServices.GetRequiredService<SwiftSeatDbContext>();
+                    if (!int.TryParse(id, out var userId) || !await db.Users.AnyAsync(u => u.UserId == userId && u.IsActive && u.Role == ctx.Principal!.FindFirst(System.Security.Claims.ClaimTypes.Role)!.Value)) ctx.Fail("Account inactive or changed");
+                }};
+            });
+            builder.Services.AddAuthorization();
             builder.Services.AddAutoMapper(cfg => { }, typeof(SwiftSeat.API.Mapping.DomainMappingProfile).Assembly);
             builder.Services.AddSwaggerGen();
             // ==========================================
@@ -156,6 +185,7 @@ namespace SwiftSeat.API
                 app.UseHttpsRedirection();
             }
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();

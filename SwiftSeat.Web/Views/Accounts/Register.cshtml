@@ -1,0 +1,7 @@
+@model SwiftSeat.Contracts.Users.CreateUserRequest
+<h1>Register</h1>
+<form method="post" asp-action="Register"><div asp-validation-summary="All"></div>
+<label asp-for="FullName"></label><input class="form-control" asp-for="FullName"  />
+<label asp-for="Email"></label><input class="form-control" asp-for="Email"  />
+<label asp-for="Password"></label><input class="form-control" asp-for="Password" type="password" />
+<button class="btn btn-primary mt-3">Submit</button></form>
