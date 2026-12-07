@@ -1,0 +1,5 @@
+@model RebookPage
+<h1>Replace seats for booking #@Model.Booking.BookingId</h1><p>Choose new available seats; existing seats remain booked until confirmation.</p><p>@TempData["Result"]</p>
+<form asp-action="Hold" method="post"><input type="hidden" name="eventId" value="@Model.Booking.EventId"/><input type="hidden" name="bookingId" value="@Model.Booking.BookingId"/>
+@foreach(var s in Model.Seats.Where(s=>s.Status=="Available")){<div><label><input type="checkbox" name="seatIds" value="@s.EventSeatId"/> @s.SeatLabel – $@s.Price.ToString("F2")</label></div>}
+<button class="btn btn-primary">Hold replacement seats</button></form>

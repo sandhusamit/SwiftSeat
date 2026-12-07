@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Available
+    Available --> Held: Conditional acquire
+    Held --> Available: Owner release / expiry
+    Held --> Booked: SQL commit (valid hold)
+    Held --> Available: SQL conflict / compensation
+    Booked --> Available: Cancel / replace seat
+    note right of Held
+      ExpiresAt checked explicitly; TTL cleanup is asynchronous
+    end note

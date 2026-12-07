@@ -1,0 +1,11 @@
+@model HoldPage
+<h1>Seat hold</h1>
+<p>Reserved seat IDs: @string.Join(", ",Model.Hold.EventSeatIds)</p>
+<p>Expires: @DateTimeOffset.FromUnixTimeSeconds(Model.Hold.ExpiresAt).ToString("yyyy-MM-dd HH:mm:ss 'UTC'")</p>
+<form asp-action="Confirm" method="post" class="mb-3">
+<input type="hidden" name="eventId" value="@Model.Hold.EventId"/><input type="hidden" name="holdId" value="@Model.Hold.HoldId"/><input type="hidden" name="bookingId" value="@Model.BookingId"/>
+@foreach(var id in Model.Hold.EventSeatIds){<input type="hidden" name="seatIds" value="@id"/>}
+<button class="btn btn-success">Confirm @(Model.BookingId.HasValue?"replacement":"booking") (simulated payment)</button></form>
+<form asp-action="Release" method="post"><input type="hidden" name="eventId" value="@Model.Hold.EventId"/><input type="hidden" name="holdId" value="@Model.Hold.HoldId"/>
+@foreach(var id in Model.Hold.EventSeatIds){<input type="hidden" name="seatIds" value="@id"/>}
+<button class="btn btn-secondary">Release hold</button></form>

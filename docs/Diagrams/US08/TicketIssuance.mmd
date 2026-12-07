@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant API
+    participant SQL
+    participant QR
+    participant Storage as Local / private S3
+    participant DynamoDB
+    API->>SQL: Read confirmed booking and active ticket
+    API->>QR: Encode unique TicketCode
+    QR-->>API: PNG bytes
+    API->>Storage: PUT deterministic ticket key
+    API->>SQL: Save FileKey
+    API->>DynamoDB: Upsert deterministic activity ID
+    Note over API,DynamoDB: On failure, retry without creating another ticket
+    API->>Storage: Authorized retrieval through API

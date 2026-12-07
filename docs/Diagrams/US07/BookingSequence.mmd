@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor Customer
+    participant MVC
+    participant API
+    participant SQL
+    participant DynamoDB
+    Customer->>MVC: Select seats
+    MVC->>API: POST /api/bookings/holds (JWT)
+    API->>SQL: Acquire transaction-scoped event lock; check active tickets
+    API->>DynamoDB: Conditional acquire (expiry checked)
+    DynamoDB-->>API: Held or conflict
+    API-->>MVC: Hold ID and expiry
+    Customer->>MVC: Confirm simulated purchase
+    MVC->>API: POST /api/bookings
+    API->>SQL: Event lock; check deterministic ticket codes
+    API->>DynamoDB: Verify owner, hold ID and expiry
+    API->>SQL: Insert booking and active tickets in transaction
+    Note over SQL: Unique filtered active seat index prevents duplicates
+    SQL-->>API: Commit or conflict
+    API->>DynamoDB: Conditional release, reconcile inventory
+    API-->>MVC: Confirmed booking (or retryable delivery)

@@ -1,0 +1,29 @@
+@model EventDetailPage
+@using System.Security.Claims
+@{var e=Model.Event;bool manage=User.IsInRole("Admin")||(User.IsInRole("Organizer")&&User.FindFirstValue(ClaimTypes.NameIdentifier)==e.OrganizerId.ToString());}
+<h1>@e.Title</h1><p class="text-muted">@e.Category · @e.StartAtUtc.ToString("yyyy-MM-dd HH:mm") UTC · @e.Status</p><p>@e.Description</p><p>@TempData["Result"]</p>
+@if(e.PosterKey!=null){<img class="img-fluid mb-3" style="max-height:300px" src="@Url.Action("Poster",new{id=e.EventId})" alt="Event poster" />}
+@if(User.Identity?.IsAuthenticated==true){<form asp-action="Head" asp-route-id="@e.EventId" method="post"><button class="btn btn-outline-secondary mb-3">Check event (HEAD)</button></form>}
+<h2>Seats</h2>
+@if(e.Status=="Published"){
+<form asp-controller="Bookings" asp-action="Hold" method="post">
+<input type="hidden" name="eventId" value="@e.EventId" />
+<table class="table"><thead><tr><th>Select</th><th>Seat</th><th>Category</th><th>Price</th><th>Status</th></tr></thead><tbody>
+@foreach(var s in Model.Seats){<tr><td>@if(s.Status=="Available"){<input type="checkbox" name="seatIds" value="@s.EventSeatId" />}</td><td>@s.SeatLabel</td><td>@s.Category</td><td>$@s.Price.ToString("F2")</td><td>@s.Status</td></tr>}
+</tbody></table>
+@if(User.Identity?.IsAuthenticated==true){<button class="btn btn-primary">Hold selected seats (5 minutes)</button>}else{<a asp-controller="Accounts" asp-action="Login">Sign in to book</a>}
+</form>}
+@if(manage){
+<hr/><h2>Manage event</h2>
+<form asp-action="Change" asp-route-id="@e.EventId" method="post" class="d-grid gap-2 mb-4">
+<label>Title</label><input name="Title" value="@e.Title" class="form-control" required />
+<label>Description</label><textarea name="Description" class="form-control" required>@e.Description</textarea>
+<label>Category</label><input name="Category" value="@e.Category" class="form-control" required />
+<label>Venue</label><select name="VenueId" class="form-select">@foreach(var v in Model.Venues){if(v.VenueId==e.VenueId){<option value="@v.VenueId" selected>@v.Name</option>}else{<option value="@v.VenueId">@v.Name</option>}}</select>
+<label>Start (UTC)</label><input type="datetime-local" name="StartAtUtc" value="@e.StartAtUtc.ToString("yyyy-MM-ddTHH:mm")" class="form-control" required />
+<label>End (UTC)</label><input type="datetime-local" name="EndAtUtc" value="@e.EndAtUtc.ToString("yyyy-MM-ddTHH:mm")" class="form-control" required />
+<label>PATCH status (optional)</label><select name="status" class="form-select"><option value="">No change</option><option>Draft</option><option>Published</option><option>Completed</option></select>
+<div><button name="operation" value="PUT" class="btn btn-primary">Replace (PUT)</button> <button name="operation" value="PATCH" class="btn btn-secondary">Update title/status (PATCH)</button> <button name="operation" value="DELETE" class="btn btn-danger">Cancel event (DELETE)</button></div></form>
+<h3>Add seat category</h3><form asp-action="Setup" asp-route-id="@e.EventId" method="post" class="row g-2 mb-4"><div class="col"><input name="Name" placeholder="Category name" class="form-control" required /></div><div class="col"><input name="Price" type="number" step="0.01" min="0" placeholder="Price" class="form-control" required /></div><div class="col"><input name="Count" type="number" min="1" max="500" placeholder="Seat count" class="form-control" required /></div><div class="col-auto"><button class="btn btn-primary">Add seats</button></div></form>
+<h3>Poster</h3><form asp-action="Upload" asp-route-id="@e.EventId" method="post" enctype="multipart/form-data"><input type="file" name="file" accept="image/png,image/jpeg" required /><button class="btn btn-secondary">Upload</button></form>
+}

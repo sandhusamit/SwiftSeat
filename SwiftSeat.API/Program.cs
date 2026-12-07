@@ -20,13 +20,31 @@ namespace SwiftSeat.API
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            var dbHost=builder.Configuration["Database:Host"];
+            if(!string.IsNullOrWhiteSpace(dbHost))
+            {
+                var connection=new Microsoft.Data.SqlClient.SqlConnectionStringBuilder
+                {
+                    DataSource=$"{dbHost},1433",InitialCatalog="SwiftSeatDb",
+                    UserID=builder.Configuration["Database:Username"],Password=builder.Configuration["Database:Password"],
+                    Encrypt=true,TrustServerCertificate=false,ConnectTimeout=10
+                };
+                builder.Configuration["ConnectionStrings:SwiftSeatDb"]=connection.ConnectionString;
+            }
 
             // Register API services
             builder.Services.AddControllers();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IEventRepository, EventRepository>();
+            builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+            builder.Services.AddScoped<CloudRepositories>();
+            builder.Services.AddScoped<ISeatHoldRepository>(s=>s.GetRequiredService<CloudRepositories>());
+            builder.Services.AddScoped<ISeatInventoryRepository>(s=>s.GetRequiredService<CloudRepositories>());
+            builder.Services.AddScoped<IActivityLogRepository>(s=>s.GetRequiredService<CloudRepositories>());
+            builder.Services.AddScoped<SwiftSeat.API.Services.TicketDelivery>();
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             builder.Services.AddSingleton<TokenService>();
             var jwtKey = builder.Configuration["Jwt:Key"];
@@ -93,6 +111,11 @@ namespace SwiftSeat.API
                     );
                     break;
 
+                case "AWS":
+                    if (string.IsNullOrWhiteSpace(storageOptions.BucketName)) throw new InvalidOperationException("Storage:BucketName is required.");
+                    builder.Services.AddSingleton<Amazon.S3.IAmazonS3>(_=>new Amazon.S3.AmazonS3Client(RegionEndpoint.GetBySystemName(storageOptions.Region)));
+                    builder.Services.AddSingleton<IFileStorage>(s=>new S3FileStorage(s.GetRequiredService<Amazon.S3.IAmazonS3>(),storageOptions));
+                    break;
                 default:
                     throw new InvalidOperationException(
                         "Unsupported file storage provider."
@@ -148,6 +171,13 @@ namespace SwiftSeat.API
 
             var app = builder.Build();
 
+            // One-off migration in the authorized deployment network (US04/09).
+            if(args.Contains("--migrate"))
+            {
+                using var scope=app.Services.CreateScope();
+                await scope.ServiceProvider.GetRequiredService<SwiftSeatDbContext>().Database.MigrateAsync();
+                return;
+            }
             // Explicit development initialization (#30)
             if (args.Contains("--seed"))
             {
@@ -202,8 +232,7 @@ namespace SwiftSeat.API
                 Predicate = check => check.Tags.Contains("ready")
             });
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
-

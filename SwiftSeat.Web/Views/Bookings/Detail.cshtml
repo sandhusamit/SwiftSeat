@@ -1,0 +1,8 @@
+@model SwiftSeat.Contracts.Bookings.BookingDto
+<h1>Booking #@Model.BookingId</h1><p>@Model.Status · Total $@Model.TotalAmount.ToString("F2")</p><p>@TempData["Result"]</p>
+<table class="table"><thead><tr><th>Ticket</th><th>Seat</th><th>Price</th><th>Status</th><th>Download</th></tr></thead><tbody>
+@foreach(var t in Model.Tickets){<tr><td>@t.TicketId</td><td>@t.EventSeatId</td><td>$@t.UnitPrice.ToString("F2")</td><td>@t.Status</td><td>@if(t.Status=="Active"&&Model.Status=="Confirmed"){<a asp-action="Ticket" asp-route-id="@Model.BookingId" asp-route-ticketId="@t.TicketId">QR ticket (PNG)</a>}</td></tr>}
+</tbody></table>
+<form asp-action="Change" asp-route-id="@Model.BookingId" method="post"><button class="btn btn-outline-secondary" name="operation" value="HEAD">Check (HEAD)</button> <button class="btn btn-outline-secondary" name="operation" value="RETRY">Retry ticket delivery</button>
+@if(Model.Status=="Confirmed"){<a class="btn btn-primary" asp-action="Rebook" asp-route-id="@Model.BookingId">Replace seats (PUT)</a> <button class="btn btn-warning" name="operation" value="PATCH">Cancel (PATCH)</button> <button class="btn btn-danger" name="operation" value="DELETE">Cancel (DELETE)</button>}
+</form>
