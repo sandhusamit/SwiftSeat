@@ -1,0 +1,6 @@
+@model SwiftSeat.Contracts.Auth.LoginRequest
+<h1>Login</h1>
+<form method="post" asp-action="Login"><div asp-validation-summary="All"></div>
+<label asp-for="Email"></label><input class="form-control" asp-for="Email"  />
+<label asp-for="Password"></label><input class="form-control" asp-for="Password" type="password" />
+<button class="btn btn-primary mt-3">Submit</button></form>

@@ -1,0 +1,17 @@
+sequenceDiagram
+ actor Customer
+ participant MVC
+ participant API
+ participant SQL
+ Customer->>MVC: Login form
+ MVC->>API: POST /api/users/login
+ API->>SQL: Lookup active user
+ SQL-->>API: Password hash and role
+ API->>API: Verify hash and sign JWT
+ API-->>MVC: JWT and user DTO
+ MVC->>MVC: Store JWT in server session
+ MVC-->>Customer: Auth cookie
+ Customer->>MVC: Account request
+ MVC->>API: Bearer JWT
+ API->>SQL: Check active user and role
+ API-->>MVC: Authorized response
