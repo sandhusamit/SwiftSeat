@@ -152,7 +152,25 @@ if($Stage -in @('PrepareApi','Api')){
     if(Test-Path $context){Remove-Item $context -Recurse -Force}
     git archive --format=zip --output=$archive HEAD;NativeCheck 'git archive failed'
     Expand-Archive $archive $context -Force
-    aws ecr get-login-password --region $Region | docker login --username AWS --password-stdin $Registry;NativeCheck 'ECR login failed'
+    $dockerConfigDir = if ($env:DOCKER_CONFIG) {
+    $env:DOCKER_CONFIG
+} else {
+    "$env:USERPROFILE\.docker"
+}
+
+$dockerConfigPath = Join-Path $dockerConfigDir 'config.json'
+$dockerConfig = $null
+
+if (Test-Path -LiteralPath $dockerConfigPath) {
+    $dockerConfig = Get-Content -LiteralPath $dockerConfigPath -Raw | ConvertFrom-Json
+}
+
+if ($dockerConfig.credHelpers -and $dockerConfig.credHelpers.$Registry -eq 'ecr-login') {
+    Write-Host 'Using Amazon ECR credential helper.'
+} else {
+    aws ecr get-login-password --region $Region | docker login --username AWS --password-stdin $Registry
+    NativeCheck 'ECR login failed'
+}
     $digests=@{}
     foreach($kind in @('api','web')){
         $dockerfile=if($kind -eq 'api'){'docs/Deployment/Dockerfile.API'}else{'SwiftSeat.Web/Dockerfile'}
