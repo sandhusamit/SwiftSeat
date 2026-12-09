@@ -1,8 +1,30 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="home-hero">
+    <div class="hero-content">
+        <span class="eyebrow">YOUR COMMUNITY. YOUR NEXT EVENT.</span>
+        <h1>Good events.<br />Great seats.</h1>
+        <p>Discover local experiences, reserve your seats and keep your tickets in one place.</p>
+        <div class="d-flex flex-wrap gap-3">
+            <a class="btn btn-light btn-lg" asp-controller="Events" asp-action="Index">Explore events</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn btn-outline-light btn-lg" asp-controller="Bookings" asp-action="Index">My bookings</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-light btn-lg" asp-controller="Accounts" asp-action="Register">Create account</a>
+            }
+        </div>
+    </div>
+    <div class="hero-ticket" aria-hidden="true"><span>SWIFTSEAT / ADMISSION</span><strong>Make it<br />a moment.</strong><div class="ticket-rule"></div><span>DISCOVER · RESERVE · ATTEND</span></div>
+</section>
+<section class="mt-5 mb-4">
+    <div class="eyebrow text-primary">HOW IT WORKS</div><h2>From discovery to admission</h2>
+    <div class="row g-3 mt-2">
+        <div class="col-md-4"><article class="feature-card"><span class="step-number">01</span><h3>Find an event</h3><p>Explore school, charity and community events.</p></article></div>
+        <div class="col-md-4"><article class="feature-card"><span class="step-number">02</span><h3>Reserve your seat</h3><p>Choose available seats and confirm your booking.</p></article></div>
+        <div class="col-md-4"><article class="feature-card"><span class="step-number">03</span><h3>Get your ticket</h3><p>Retrieve your digital QR ticket from your booking.</p></article></div>
+    </div>
+</section>
