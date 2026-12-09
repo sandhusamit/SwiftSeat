@@ -19,7 +19,7 @@ generation, authorization, and cloud integration.
 ## 2. Release Information
 
 | Item | Value |
-|---|---|
+| --- | --- |
 | Project | SwiftSeat |
 | User stories | US09, US10, US11 |
 | US11 issue | #106 |
@@ -37,33 +37,23 @@ generation, authorization, and cloud integration.
 
 Deployment configuration is documented in
 
-\[US09-US10 Release Runbook](US09-US10-ReleaseRunbook.md).
+[US09-US10 Release Runbook](US09-US10-ReleaseRunbook.md).
 
 ## 3. Testing Approach
 
 Testing included:
 
-\- Direct cloud API acceptance testing.
-
-\- API gateway integration testing.
-
-\- API key enforcement and JWT authorization testing.
-
-\- Manual cloud MVC acceptance testing.
-
-\- Automated .NET tests.
-
-\- Local API acceptance testing.
-
-\- Extended local regression testing.
-
-\- Concurrent seat reservation and booking confirmation testing.
-
-\- Natural seat hold expiry and reallocation testing.
-
-\- Ticket storage failure and recovery testing in the local environment.
-
-\- Verification of temporary test record cleanup.
+* Direct cloud API acceptance testing.
+* API gateway integration testing.
+* API key enforcement and JWT authorization testing.
+* Manual cloud MVC acceptance testing.
+* Automated .NET tests.
+* Local API acceptance testing.
+* Extended local regression testing.
+* Concurrent seat reservation and booking confirmation testing.
+* Natural seat hold expiry and reallocation testing.
+* Ticket storage failure and recovery testing in the local environment.
+* Verification of temporary test record cleanup.
 
 Disposable test records were used for operations that modified
 
@@ -74,7 +64,7 @@ disrupted during failure testing.
 ## 4. Test Results Summary
 
 | Testing category | Passed | Executed | Result |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | Direct cloud API health checks | 2 | 2 | PASS |
 | Direct cloud API functional checks | 47 | 47 | PASS |
 | Apigee API key enforcement | 3 | 3 | PASS |
@@ -103,7 +93,7 @@ Cloud storage failure injection was waived by the project lead.
 The deployed API was tested using its trusted HTTPS endpoint.
 
 | Validation | Result |
-|---|---|
+| --- | --- |
 | Liveness endpoint | HTTP 200 |
 | Readiness endpoint | HTTP 200 |
 | Users acceptance operations | PASS |
@@ -124,7 +114,7 @@ The API acceptance suite was repeated through the deployed Apigee
 proxy, revision 2, in the eval environment.
 
 | API key scenario | Expected | Actual | Result |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | Valid consumer key | 200 | 200 | PASS |
 | Missing consumer key | 401 | 401 | PASS |
 | Invalid consumer key | 401 | 401 | PASS |
@@ -152,7 +142,7 @@ organizer, and customer accounts.
 ### 7.1 Users
 
 | Operation | Validation | Result |
-|---|---|---|
+| --- | --- | --- |
 | GET collection | Administrator account listing | PASS |
 | GET by ID | Retrieve individual account | PASS |
 | POST | Register temporary customer | PASS |
@@ -164,7 +154,7 @@ organizer, and customer accounts.
 ### 7.2 Events
 
 | Operation | Validation | Result |
-|---|---|---|
+| --- | --- | --- |
 | GET collection | Browse available events | PASS |
 | GET by ID | View individual event details | PASS |
 | POST | Create disposable organizer event | PASS |
@@ -180,7 +170,7 @@ ticket pricing, and seat inventory setup.
 ### 7.3 Bookings
 
 | Operation | Validation | Result |
-|---|---|---|
+| --- | --- | --- |
 | GET collection | View customer bookings | PASS |
 | GET by ID | View individual booking details | PASS |
 | POST | Confirm booking using reserved seat | PASS |
@@ -197,29 +187,18 @@ operations passed.
 
 The following customer workflow was successfully demonstrated:
 
-1\. Authenticate as a customer.
-
-2\. Browse published events.
-
-3\. Select an available seat.
-
-4\. Acquire a temporary seat hold.
-
-5\. Confirm a booking using simulated payment.
-
-6\. View the confirmed booking.
-
-7\. Download the generated QR ticket.
-
-8\. Replace the booked seat.
-
-9\. Verify cancellation of the previous ticket.
-
-10\. Verify generation of the replacement ticket.
-
-11\. Cancel the booking.
-
-12\. Verify the cancelled ticket state.
+1. Authenticate as a customer.
+2. Browse published events.
+3. Select an available seat.
+4. Acquire a temporary seat hold.
+5. Confirm a booking using simulated payment.
+6. View the confirmed booking.
+7. Download the generated QR ticket.
+8. Replace the booked seat.
+9. Verify cancellation of the previous ticket.
+10. Verify generation of the replacement ticket.
+11. Cancel the booking.
+12. Verify the cancelled ticket state.
 
 Result: PASS.
 
@@ -240,7 +219,7 @@ Result: PASS.
 ## 8. Authentication and Authorization
 
 | Security scenario | Result |
-|---|---|
+| --- | --- |
 | Valid administrator login | PASS |
 | Valid organizer login | PASS |
 | Valid customer login | PASS |
@@ -279,7 +258,7 @@ seat hold requests.
 Both customers attempted to reserve seat ID 37 concurrently.
 
 | Validation | Actual result |
-|---|---|
+| --- | --- |
 | Successful hold | HTTP 200 |
 | Competing hold rejected | HTTP 409 |
 | Double reservation prevented | PASS |
@@ -291,7 +270,7 @@ Two concurrent booking confirmation requests were submitted
 using the successful hold.
 
 | Validation | Actual result |
-|---|---|
+| --- | --- |
 | Booking creation | HTTP 201 |
 | Idempotent confirmation retry | HTTP 200 |
 | Returned booking IDs | Both returned booking 16 |
@@ -316,7 +295,7 @@ belonging to event ID 15.
 The successful expiry test used seat ID 39.
 
 | Validation | Actual result |
-|---|---|
+| --- | --- |
 | Temporary hold acquired | Successful |
 | Recorded hold expiration | December 8, 2026, 18:35:05 EST |
 | Wait completed | December 8, 2026, 18:35:15 EST |
@@ -348,8 +327,9 @@ Command:
 
 &#x20;   dotnet test
 
+
 | Result | Count |
-|---|---:|
+| --- | ---: |
 | Passed | 5 |
 | Failed | 0 |
 | Skipped | 0 |
@@ -364,6 +344,7 @@ Command:
 
 &#x20;   .\\docs\\Scripts\\Test-Application.ps1
 
+
 Result: 47/47 checks passed.
 
 ### 11.3 Extended Local Regression
@@ -372,45 +353,29 @@ Command:
 
 &#x20;   powershell.exe -NoProfile -Command "\& '.\\docs\\Scripts\\Test-SwiftSeat-RemainingLocal.ps1'"
 
+
 Result: 31/31 checks passed.
 
 Extended regression coverage included:
 
-\- Venue retrieval.
-
-\- Organizer ownership restrictions.
-
-\- Event search and combined filtering.
-
-\- Date filtering.
-
-\- Pagination validation.
-
-\- Poster upload and retrieval.
-
-\- Seat inventory creation.
-
-\- Concurrent competing seat holds.
-
-\- Concurrent booking confirmation.
-
-\- Idempotent booking retry.
-
-\- Duplicate ticket prevention.
-
-\- Server-calculated booking amounts.
-
-\- Expired hold rejection.
-
-\- Expired seat reallocation.
-
-\- Ticket storage failure and recovery.
-
-\- Booking persistence during storage failure.
-
-\- DynamoDB ticket activity logging.
-
-\- Expired JWT rejection.
+* Venue retrieval.
+* Organizer ownership restrictions.
+* Event search and combined filtering.
+* Date filtering.
+* Pagination validation.
+* Poster upload and retrieval.
+* Seat inventory creation.
+* Concurrent competing seat holds.
+* Concurrent booking confirmation.
+* Idempotent booking retry.
+* Duplicate ticket prevention.
+* Server-calculated booking amounts.
+* Expired hold rejection.
+* Expired seat reallocation.
+* Ticket storage failure and recovery.
+* Booking persistence during storage failure.
+* DynamoDB ticket activity logging.
+* Expired JWT rejection.
 
 ## 12. Storage Failure and Recovery
 
@@ -419,7 +384,7 @@ Storage failure injection was performed only in the isolated
 local test environment.
 
 | Validation | Actual result | Result |
-|---|---|---|
+| --- | --- | --- |
 | Ticket retry during unavailable storage | HTTP 503 | PASS |
 | Booking remains accessible | HTTP 200 | PASS |
 | SQL booking confirmation survives failure | Confirmed | PASS |
@@ -451,7 +416,7 @@ Disposable records were cancelled using the application's normal
 API operations.
 
 | Record | Cancellation response | Verified final status |
-|---|---|---|
+| --- | --- | --- |
 | Booking 16 | HTTP 204 | Cancelled |
 | Booking 17 | HTTP 204 | Cancelled |
 | Event 15 | HTTP 204 | Cancelled |
@@ -471,7 +436,7 @@ Cancelled records remain available for application history.
 ## 14. Troubleshooting and Resolutions
 
 | Issue | Resolution | Outcome |
-|---|---|---|
+| --- | --- | --- |
 | Local API readiness returned HTTP 503 | Applied database migrations and initialized local fixtures | Readiness returned HTTP 200 |
 | Downloaded gateway script execution restricted | Unblocked the specific reviewed script | Gateway tests passed |
 | PowerShell 7 empty AWS profile environment variable | Removed profile variables and executed the extended local regression using Windows PowerShell | 31/31 checks passed |
@@ -489,7 +454,7 @@ the US09-US10 release runbook.
 ## 15. Evidence and Traceability
 
 | Evidence item | Status |
-|---|---|
+| --- | --- |
 | Release SHA and ECR image digests | Verified |
 | Running API and MVC ECS tasks | Verified |
 | API liveness and readiness | Verified |
@@ -505,12 +470,44 @@ the US09-US10 release runbook.
 | Extended local regression results | Verified |
 | Cloud concurrency and expiry results | Verified |
 | Disposable test record cleanup | Verified |
-| Exact SQL seed count evidence | Project lead confirmation received; detailed evidence pending |
+| Exact SQL seed count evidence | Verified through CloudWatch and confirmed by project lead; 80 SQL records across seven tables |
 | MVC task definition image digest and log evidence | Verified; CloudWatch confirms successful Apigee requests |
 | DynamoDB TTL configuration evidence | Verified; ENABLED on SeatHolds using ExpiresAt |
-| S3 bucket privacy evidence | IAM permission denied; administrator confirmation pending |
-| Final screenshot evidence index | Pending |
+| S3 bucket privacy evidence | Confirmed by project lead; all four S3 Block Public Access settings enabled and no bucket policy exists. Independent verification restricted by IAM permissions |
+| Final screenshot evidence index | Supporting screenshots collected and indexed in [US09-US11 Evidence Index](../Evidence/US09-US11/Evidence-Index.md); final sensitive-information review pending |
 | Local demonstration evidence | Verified; four containers running, API readiness HTTP 200, MVC seeded events displayed |
+
+### 15.1 Cloud Initialization and S3 Security Confirmation
+
+The project lead confirmed the following initial seed counts on December 8, 2026. All initialization counts were verified through CloudWatch.
+
+| RDS table | Verified count |
+| --- | ---: |
+| Users | 10 |
+| Venues | 10 |
+| Events | 10 |
+| TicketCategories | 10 |
+| EventSeats | 20 |
+| Bookings | 10 |
+| Tickets | 10 |
+| **Total SQL records** | **80** |
+
+| DynamoDB table | Verified count |
+| --- | ---: |
+| SeatInventory | 20 |
+| SeatHolds | 10 |
+| ActivityLogs | 10 |
+| **Total** | **40** |
+
+| S3 fixtures | Verified count |
+| --- | ---: |
+| Posters | 10 |
+| Tickets | 10 |
+| **Total** | **20** |
+
+All four S3 Block Public Access settings are enabled. No bucket policy exists. These settings were confirmed by the project lead; independent verification was restricted by IAM permissions.
+
+Counts reflect initial seeding, not necessarily the current state after acceptance testing and hold expiry. These confirmations do not change the 203-check baseline.
 
 Sensitive credentials, consumer keys, passwords, JWTs, private
 
@@ -524,31 +521,27 @@ before infrastructure cleanup.
 
 ## 16. Testing Limitations
 
-\- Cloud storage failure injection was waived by the project lead.
+* Cloud storage failure injection was waived by the project lead.
+* Local storage failure and recovery testing passed.
+* The deployment uses temporary public IP addresses and a
 
-\- Local storage failure and recovery testing passed.
+  demonstration certificate authority.
 
-\- The deployment uses temporary public IP addresses and a
+* Demo certificate revocation information was unavailable during
 
-&#x20; demonstration certificate authority.
+  command-line health validation. Best-effort revocation checking
 
-\- Demo certificate revocation information was unavailable during
+  was used without disabling certificate chain or hostname checks.
 
-&#x20; command-line health validation. Best-effort revocation checking
+* The deployment is intended for academic demonstration and
 
-&#x20; was used without disabling certificate chain or hostname checks.
+  does not establish production high availability.
 
-\- The deployment is intended for academic demonstration and
+* Payment confirmation is simulated.
+* The test results apply to release SHA 7cddb789a056.
+* Outstanding evidence must be collected or accepted by the
 
-&#x20; does not establish production high availability.
-
-\- Payment confirmation is simulated.
-
-\- The test results apply to release SHA 7cddb789a056.
-
-\- Outstanding evidence must be collected or accepted by the
-
-&#x20; project lead before final sign-off.
+  project lead before final sign-off.
 
 ## 17. Conclusion
 
