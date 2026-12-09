@@ -85,37 +85,42 @@ public static class DynamoDbSeeder
 
     public static async Task SeedAsync(
         IAmazonDynamoDB dynamo,
-        SwiftSeatDbContext db)
+        SwiftSeatDbContext db, bool manageTables = true)
     {
-        await EnsureTableAsync(dynamo, "SeatInventory",
-            "EventId", "EventSeatId", ScalarAttributeType.N);
-
-        await EnsureTableAsync(dynamo, "SeatHolds",
-            "EventId", "EventSeatId", ScalarAttributeType.N);
-
-        await EnsureTableAsync(dynamo, "ActivityLogs",
-            "UserId", "ActivityKey", ScalarAttributeType.S);
-
-        var ttl = await dynamo.DescribeTimeToLiveAsync(
-            new DescribeTimeToLiveRequest
-            {
-                TableName = "SeatHolds"
-            });
-
-        if (ttl.TimeToLiveDescription.TimeToLiveStatus ==
-            TimeToLiveStatus.DISABLED)
+        // AWS tables and TTL are provisioned and verified by the deployment operator.
+        if (manageTables)
         {
-            await dynamo.UpdateTimeToLiveAsync(
-                new UpdateTimeToLiveRequest
+            await EnsureTableAsync(dynamo, "SeatInventory",
+                "EventId", "EventSeatId", ScalarAttributeType.N);
+
+            await EnsureTableAsync(dynamo, "SeatHolds",
+                "EventId", "EventSeatId", ScalarAttributeType.N);
+
+            await EnsureTableAsync(dynamo, "ActivityLogs",
+                "UserId", "ActivityKey", ScalarAttributeType.S);
+
+            var ttl = await dynamo.DescribeTimeToLiveAsync(
+                new DescribeTimeToLiveRequest
                 {
-                    TableName = "SeatHolds",
-                    TimeToLiveSpecification =
-                        new TimeToLiveSpecification
-                        {
-                            AttributeName = "ExpiresAt",
-                            Enabled = true
-                        }
+                    TableName = "SeatHolds"
                 });
+
+            if (ttl.TimeToLiveDescription.TimeToLiveStatus ==
+                TimeToLiveStatus.DISABLED)
+            {
+                await dynamo.UpdateTimeToLiveAsync(
+                    new UpdateTimeToLiveRequest
+                    {
+                        TableName = "SeatHolds",
+                        TimeToLiveSpecification =
+                            new TimeToLiveSpecification
+                            {
+                                AttributeName = "ExpiresAt",
+                                Enabled = true
+                            }
+                    });
+            }
+
         }
 
         var customer = await db.Users.SingleAsync(
