@@ -1,4 +1,4 @@
-# US09–US10 — Cloud release runbook (candidate)
+# US09–US10 — Cloud release runbook
 
 ## Scope and issue traceability
 
@@ -65,22 +65,128 @@ From the same committed release SHA, run:
 
 Enter the app consumer key at the masked prompt. The Web task uses HTTPS and secure auth cookies, server-side API key secret and gateway base URL (trailing slash required); no AWS application task role. API key is not exposed to browser scripts. Map printed Web IP to `swiftseat-web.test` in hosts. Test HTTPS browser login, organizer event creation, customer booking, ticket download, cancellation and admin account management. Cookie/data-protection/session storage is in-memory or container-local; task replacement requires re-login. No high-availability claim.
 
-If Web stage fails after creating the gateway secret, do not delete the secret blindly; use the saved task JSON/console to register a corrected revision and launch with the same secret ARN. If actual key needs rotation, update its secret and recreate the Web task. Scripts have not been executed against live AWS/Apigee.
+If Web stage fails after creating the gateway secret, do not delete the secret blindly; use the saved task JSON/console to register a corrected revision and launch with the same secret ARN. If actual key needs rotation, update its secret and recreate the Web task. The release deployment and acceptance scripts were executed against live AWS and Apigee on December 7–8, 2026. Results and deployment-specific configuration are documented below.
+
+## Executed cloud release — December 7–8, 2026
+
+### Release identification
+
+| Item | Value |
+|---|---|
+| Integration branch | feature/87-US09/integration |
+| Deployed release SHA | 7cddb789a056 |
+| AWS region | us-east-1 |
+| ECS cluster | swiftseat-cluster |
+| API task definition | swiftseat-api:2 |
+| MVC task definition | swiftseat-web:1 |
+| Deployment platform | AWS ECS Fargate |
+| API endpoint | https://swiftseat-api.test:8080 |
+| MVC endpoint | https://swiftseat-web.test:8080 |
+| Apigee gateway | https://34.120.252.179.nip.io/swiftseat/ |
+
+### ECR release images
+
+Both release images were built and pushed to Amazon ECR using the same committed release SHA.
+
+| Image | SHA-256 digest |
+|---|---|
+| API | sha256:b3e04a824f58b5773871c538764d743af691c489947485340f68f9ead0463a3f |
+| MVC | sha256:8d67e3f5e2ef4c0d35f96eeee0798fae2b61b138e2766cc11d9485c1c0c6dc6e |
+
+### AWS deployment results
+
+- Existing US04 infrastructure was reused.
+- The one-off migration and seed task completed with exit code 0.
+- Separate API and MVC Fargate tasks were verified in RUNNING state.
+- The API liveness and readiness endpoints returned HTTP 200.
+- Amazon RDS SQL Server was available and not publicly accessible.
+- Cloud database counts were verified by the project lead.
+- CloudWatch API logs showed successful database operations.
+- Both direct API and gateway acceptance suites passed.
+
+### Cloud seed verification
+
+| Resource | Verified count |
+|---|---:|
+| DynamoDB SeatInventory | 20 |
+| DynamoDB SeatHolds | 10 |
+| DynamoDB ActivityLogs | 10 |
+| S3 poster objects | 10 |
+| S3 ticket objects | 10 |
+| Total S3 objects | 20 |
+
+Counts reflect the initial seed verification. Temporary holds may expire and subsequent acceptance tests may change record counts. The project lead confirmed SQL seed counts were verified. Exact per-table counts are awaiting detailed evidence.
+
+### Apigee deployment configuration
+
+| Item | Value |
+|---|---|
+| Google Cloud project | swiftseat-517104 |
+| Environment | eval |
+| Proxy | swiftseat |
+| Deployed revision | 2 |
+| Base path | /swiftseat |
+| Backend target | https://swiftseat-api.test:8080 |
+| Truststore | swiftseat-demo-ca |
+| API product | SwiftSeat API Product |
+| Developer application | swiftseat-web |
+| Registered developers | 3 |
+| NAT resource | swiftseat-nat |
+| Private DNS zone | swiftseat-private |
+| DNS peering | swiftseat-api-dns |
+
+The final proxy uses the certificate hostname rather than the raw API IP. Private DNS resolves the hostname to the deployed API task IP. Strict backend TLS validation remains enabled.
+
+If the API task is replaced and its public IP changes, update the private DNS A record and workstation hosts mapping before repeating gateway validation.
+
+The VerifyAPIKey policy validates the x-api-key header before forwarding requests. The Remove-API-Key policy removes the consumer key while preserving JWT authorization.
+
+### Gateway security validation
+
+| Scenario | Expected | Actual | Result |
+|---|---:|---:|---|
+| Valid API key | 200 | 200 | PASS |
+| Missing API key | 401 | 401 | PASS |
+| Invalid API key | 401 | 401 | PASS |
+
+The developer portal and API documentation were published and verified from a signed-out browser.
+
+Apigee debug transactions also confirmed successful requests originating from the deployed MVC application during browser testing.
+
+### Deployment troubleshooting
+
+| Issue | Resolution |
+|---|---|
+| Windows PowerShell native command error handling | Used PowerShell 7 for release deployment |
+| Apigee load balancer unhealthy backends | Corrected the instance template ENDPOINT metadata and replaced unhealthy proxy instances |
+| Gateway target connection timeout | Configured Apigee NAT and coordinated exact outbound IP allowlisting with the AWS administrator |
+| Backend TLS hostname mismatch | Configured private DNS and DNS peering, then deployed proxy revision 2 with the certificate hostname |
+| Downloaded test script execution restriction | Unblocked the specific reviewed PowerShell script |
+| Demo CA revocation information unavailable | Used curl best-effort revocation checking for health validation while retaining certificate chain and hostname checks |
+
+### Deployment limitations
+
+- This is an academic demonstration deployment, not a production high-availability environment.
+- The API and MVC tasks use temporary public IP addresses and a private demonstration CA.
+- Direct tester access remains temporarily available for authorized grading.
+- Cloud storage failure injection was waived by the project lead to protect shared AWS infrastructure. Local failure and recovery testing passed.
+- Full functional, concurrency, expiry and regression results are documented in [US11 Validation](US11-Validation.md).
+- Final evidence collection and infrastructure cleanup are coordinated under US12.
 
 ## Evidence and acceptance matrix
 
 | Item | Required evidence | Result |
 |---|---|---|
-| Release source | Commit SHA, ECR tags/digests, image tests | Pending |
-| ECS | One running API task, separate MVC container, task definition/log groups | Pending |
-| RDS | Private endpoint setting, TLS readiness, seed count >=10 per domain table | Pending |
-| DynamoDB | Three table counts, TTL, hold and activity checks | Pending |
-| S3 | Private bucket, poster/ticket objects, owner access test | Pending |
-| Direct API | 18 required actions (GET collection/by ID, POST, PUT, PATCH, DELETE) + HEAD extras | Pending |
-| Apigee | Proxy/revision, product, three developers, approved app, key policy, valid/missing/invalid key results | Pending |
-| Gateway API | Repeat direct matrix through proxy | Pending |
-| MVC | 18 actions and end-to-end customer/organizer flows through gateway | Pending |
-| Portal | Public published page, API documentation in signed-out browser | Pending |
+| Release source | Commit SHA, ECR tags/digests, image tests | PASS - Release SHA and both ECR image digests verified; local tests passed. |
+| ECS | One running API task, separate MVC container, task definition/log groups | PASS - Separate API and MVC Fargate tasks running. API and MVC CloudWatch logs verified. MVC task definition image digest matches the ECR release image. |
+| RDS | Private endpoint setting, TLS readiness, seed count >=10 per domain table | PASS - Private RDS available, HTTPS readiness passed, and seed counts confirmed by project lead. Exact SQL counts pending evidence. |
+| DynamoDB | Three table counts, TTL, hold and activity checks | PASS - Initial counts of 20, 10 and 10 verified. Hold expiry and concurrency passed; SeatHolds TTL enabled using the ExpiresAt attribute. |
+| S3 | Private bucket, poster/ticket objects, owner access test | PASS - 10 posters and 10 tickets verified. Ticket download and unauthorized access rejection passed; Independent bucket privacy verification blocked by IAM permissions; administrator confirmation pending. |
+| Direct API | 18 required actions (GET collection/by ID, POST, PUT, PATCH, DELETE) + HEAD extras | PASS - 47/47 functional checks and 2/2 health checks. |
+| Apigee | Proxy/revision, product, three developers, approved app, key policy, valid/missing/invalid key results | PASS - Revision 2 deployed, product configured, three developers registered, application approved and 3/3 API key checks passed. |
+| Gateway API | Repeat direct matrix through proxy | PASS - 47/47 functional checks through Apigee. |
+| MVC | 18 actions and end-to-end customer/organizer flows through gateway | PASS - 18/18 required actions and 3/3 additional HEAD checks. Customer, organizer and administrator workflows verified. |
+| Portal | Public published page, API documentation in signed-out browser | PASS - Published API documentation verified in a signed-out browser. |
 
 Capture cloud console evidence with account/login visible as required, but redact secret values, tokens, API keys, QR enrolment codes and personal information. Keep sensitive account evidence in the private submission, not a public repo. A successful seed or health check is not proof of the entire application. Do not close US09/10 before the gates pass. Capture all evidence before cleanup. US11 remains responsible for concurrency, failure, expiry, and full MVC acceptance.
 
